@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package banking;
+
+import "google/protobuf/timestamp.proto";
+
+service AccountService {
+	// Retrieve the current balance of a user's account
+	rpc GetBalance(GetBalanceRequest) returns (GetBalanceResponse);
+
+	// Update the balance by applying a delta (positive or negative)
+	rpc UpdateBalance(UpdateBalanceRequest) returns (UpdateBalanceResponse);
+}
+
+service TransactionService {
+	// Initiates a transfer from one account to another
+	rpc InitiateTransfer(InitiateTransferRequest) returns (InitiateTransferResponse);
+
+	// Retrieves transaction history for a user
+	rpc GetTransactionHistory(GetHistoryRequest) returns (GetHistoryResponse);
+}
+
+message GetBalanceRequest {
+	string user_id = 1;
+}
+
+message GetBalanceResponse {
+	string user_id = 1;
+	double balance = 2;
+}
+
+message UpdateBalanceRequest {
+	string user_id = 1;
+	// amount is treated as a delta (positive to credit, negative to debit)
+	double amount = 2;
+}
+
+message UpdateBalanceResponse {
+	string user_id = 1;
+	double new_balance = 2;
+}
+
+message InitiateTransferRequest {
+	string from_user_id = 1;
+	string to_user_id = 2;
+	double amount = 3;
+	string remark = 4;
+}
+
+message InitiateTransferResponse {
+	string transaction_id = 1;
+	string status = 2; // e.g., "SUCCESS" or "FAILED"
+}
+
+message TransactionRecord {
+	string transaction_id = 1;
+	string from_user_id = 2;
+	string to_user_id = 3;
+	double amount = 4;
+	google.protobuf.Timestamp timestamp = 5;
+	string remark = 6;
+}
+
+message GetHistoryRequest {
+	string user_id = 1;
+}
+
+message GetHistoryResponse {
+	repeated TransactionRecord transactions = 1;
+}
